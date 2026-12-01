@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile & Avatar — ScholarShelf{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="surface-panel p-4 p-md-5">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h1 class="h2 mb-1">Edit Profile &amp; Avatar</h1>
+          <p class="text-secondary small mb-0">Allowed avatar formats: JPG, JPEG, PNG (maximum 2 MB).</p>
+        </div>
+        <a href="{% url 'accounts:profile' %}" class="btn btn-outline-ink btn-sm">Back to Profile</a>
+      </div>
+
+      <form method="post" enctype="multipart/form-data" novalidate class="needs-validation">
+        {% csrf_token %}
+
+        <div class="d-flex flex-column flex-sm-row align-items-center gap-4 p-3 rounded-3 bg-light border mb-4">
+          <img id="avatar-preview" src="{{ profile.avatar_url }}" alt="Current avatar preview" class="avatar-lg">
+          <div class="flex-grow-1 w-100">
+            <label for="{{ profile_form.avatar.id_for_label }}" class="form-label fw-medium">Upload Profile Avatar</label>
+            {{ profile_form.avatar }}
+            {% if profile_form.avatar.errors %}
+              <div class="text-danger small mt-1">{{ profile_form.avatar.errors.0 }}</div>
+            {% endif %}
+            {% if profile.avatar %}
+              <div class="form-check mt-2">
+                {{ profile_form.remove_avatar }}
+                <label class="form-check-label small" for="{{ profile_form.remove_avatar.id_for_label }}">
+                  Reset to default academic avatar
+                </label>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="{{ user_form.first_name.id_for_label }}" class="form-label fw-medium">First Name *</label>
+            {{ user_form.first_name }}
+            {% if user_form.first_name.errors %}
+              <div class="text-danger small mt-1">{{ user_form.first_name.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-md-6">
+            <label for="{{ user_form.last_name.id_for_label }}" class="form-label fw-medium">Last Name *</label>
+            {{ user_form.last_name }}
+            {% if user_form.last_name.errors %}
+              <div class="text-danger small mt-1">{{ user_form.last_name.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-md-6">
+            <label for="{{ user_form.email.id_for_label }}" class="form-label fw-medium">Email *</label>
+            {{ user_form.email }}
+            {% if user_form.email.errors %}
+              <div class="text-danger small mt-1">{{ user_form.email.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-md-6">
+            <label for="{{ profile_form.student_id.id_for_label }}" class="form-label fw-medium">Resident / Student ID</label>
+            {{ profile_form.student_id }}
+            {% if profile_form.student_id.errors %}
+              <div class="text-danger small mt-1">{{ profile_form.student_id.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-md-6">
+            <label for="{{ profile_form.program.id_for_label }}" class="form-label fw-medium">Program</label>
+            {{ profile_form.program }}
+          </div>
+
+          <div class="col-md-6">
+            <label for="{{ profile_form.department.id_for_label }}" class="form-label fw-medium">Department</label>
+            {{ profile_form.department }}
+          </div>
+
+          <div class="col-md-6">
+            <label for="{{ profile_form.hall_or_block.id_for_label }}" class="form-label fw-medium">Housing Block</label>
+            {{ profile_form.hall_or_block }}
+          </div>
+
+          <div class="col-md-6">
+            <label for="{{ profile_form.room_number.id_for_label }}" class="form-label fw-medium">Room Number</label>
+            {{ profile_form.room_number }}
+          </div>
+
+          <div class="col-12">
+            <label for="{{ profile_form.bio.id_for_label }}" class="form-label fw-medium">Bio &amp; Pickup Notes</label>
+            {{ profile_form.bio }}
+            {% if profile_form.bio.errors %}
+              <div class="text-danger small mt-1">{{ profile_form.bio.errors.0 }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <a href="{% url 'accounts:profile' %}" class="btn btn-outline-ink">Cancel</a>
+          <button type="submit" class="btn btn-primary px-4">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

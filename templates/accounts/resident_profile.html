@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}{{ profile.display_name }} — Resident Shelf — ScholarShelf{% endblock %}
+
+{% block content %}
+<div class="surface-panel p-4 mb-4 d-flex flex-column flex-md-row align-items-center gap-4">
+  <img src="{{ profile.avatar_url }}" alt="{{ profile.display_name }}" class="avatar-lg">
+  <div>
+    <h1 class="h2 mb-1">{{ profile.display_name }}</h1>
+    <p class="text-secondary mb-2">
+      @{{ resident.username }} · {{ profile.get_program_display }}
+      {% if profile.department %} · {{ profile.department }}{% endif %}
+      {% if profile.hall_or_block %} · {{ profile.hall_or_block }}{% endif %}
+    </p>
+    {% if profile.bio %}
+      <p class="small text-secondary mb-0">{{ profile.bio }}</p>
+    {% endif %}
+  </div>
+</div>
+
+<h2 class="h4 mb-3">Books Shared by {{ profile.display_name }} ({{ listings.count }})</h2>
+{% if listings %}
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for book in listings %}
+      <div class="col">
+        {% include "partials/_book_card.html" with book=book %}
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="surface-panel p-4 text-secondary">This resident currently has no active book listings.</div>
+{% endif %}
+{% endblock %}

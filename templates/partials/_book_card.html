@@ -1,0 +1,36 @@
+<article class="book-card">
+  <a href="{{ book.get_absolute_url }}" class="book-cover-frame text-decoration-none">
+    <img src="{{ book.cover_url }}" alt="Cover of {{ book.title }}" loading="lazy">
+  </a>
+  <div class="p-3 d-flex flex-column flex-grow-1">
+    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+      <span class="subject-pill">{{ book.get_subject_display }}</span>
+      <span class="status-badge {{ book.status_badge_class }}">
+        {{ book.get_availability_status_display }}
+      </span>
+    </div>
+
+    <h3 class="h5 mb-1">
+      <a href="{{ book.get_absolute_url }}" class="text-decoration-none text-reset stretched-link-title">
+        {{ book.title|truncatechars:62 }}
+      </a>
+    </h3>
+    <p class="text-secondary small mb-2">{{ book.author|truncatechars:48 }}</p>
+
+    <div class="small text-muted isbn-code mb-3">
+      ISBN {{ book.isbn }} · {{ book.edition }}e · {{ book.available_copies }}/{{ book.total_copies }} avail.
+    </div>
+
+    <div class="mt-auto pt-2 border-top d-flex align-items-center justify-content-between gap-2">
+      <a href="{% url 'accounts:resident_profile' book.owner.username %}" class="d-inline-flex align-items-center gap-2 text-decoration-none text-secondary small">
+        <img src="{{ book.owner.profile.avatar_url }}" alt="{{ book.owner.username }}" class="avatar-sm">
+        <span class="text-truncate" style="max-width: 120px;">
+          {{ book.owner.profile.display_name }}
+        </span>
+      </a>
+      <a href="{{ book.get_absolute_url }}" class="btn btn-sm btn-outline-ink">
+        View Details
+      </a>
+    </div>
+  </div>
+</article>

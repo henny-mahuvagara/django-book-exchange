@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}500 Server Error — ScholarShelf{% endblock %}
+{% block content %}
+<div class="surface-panel p-5 text-center my-5 mx-auto" style="max-width: 560px;">
+  <h1 class="display-6 mb-2">500 — Internal Server Error</h1>
+  <p class="text-secondary mb-4">An unexpected error occurred while processing your request. Please try again shortly.</p>
+  <a href="{% url 'home' %}" class="btn btn-primary">Return to Homepage</a>
+</div>
+{% endblock %}

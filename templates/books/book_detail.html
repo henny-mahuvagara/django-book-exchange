@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}{{ book.title }} — ScholarShelf{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" class="mb-3">
+  <ol class="breadcrumb small mb-0">
+    <li class="breadcrumb-item"><a href="{% url 'home' %}">Overview</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'books:book_list' %}">Catalog</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ book.title|truncatechars:40 }}</li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="surface-panel p-3 mb-4">
+      <img src="{{ book.cover_url }}" alt="Cover of {{ book.title }}" class="book-detail-cover mb-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="status-badge {{ book.status_badge_class }}">{{ book.get_availability_status_display }}</span>
+        <span class="small text-secondary fw-medium tabular-nums">
+          {{ book.available_copies }} of {{ book.total_copies }} cop{{ book.total_copies|pluralize:"y,ies" }} available
+        </span>
+      </div>
+      <div class="small text-secondary">
+        <div><strong>Listing Mode:</strong> {{ book.get_listing_type_display }}</div>
+        <div><strong>Condition:</strong> {{ book.get_condition_display }}</div>
+        {% if book.pickup_location %}
+          <div><strong>Pickup Point:</strong> {{ book.pickup_location }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="surface-panel p-3">
+      <h2 class="h6 text-secondary mb-3 font-sans fw-semibold">Listed By Resident</h2>
+      <div class="d-flex align-items-center gap-3 mb-2">
+        <img src="{{ book.owner.profile.avatar_url }}" alt="{{ book.owner.username }}" class="avatar-md">
+        <div>
+          <a href="{% url 'accounts:resident_profile' book.owner.username %}" class="fw-semibold text-decoration-none text-reset">
+            {{ book.owner.profile.display_name }}
+          </a>
+          <div class="small text-secondary">@{{ book.owner.username }}</div>
+        </div>
+      </div>
+      <div class="small text-secondary">
+        {% if book.owner.profile.department %}
+          <div>{{ book.owner.profile.department }}</div>
+        {% endif %}
+        {% if book.owner.profile.hall_or_block %}
+          <div>{{ book.owner.profile.hall_or_block }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="surface-panel p-4 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+        <div>
+          <span class="subject-pill mb-2">{{ book.get_subject_display }}</span>
+          <span class="subject-pill mb-2 ms-1">{{ book.get_resource_type_display }}</span>
+          <h1 class="h2 mb-1">{{ book.title }}</h1>
+          <p class="fs-5 text-secondary mb-0">by {{ book.author }}</p>
+        </div>
+
+        {% if is_owner %}
+          <div class="d-flex gap-2">
+            <a href="{% url 'books:book_update' book.pk %}" class="btn btn-outline-ink btn-sm">Edit Listing</a>
+            <a href="{% url 'books:book_delete' book.pk %}" class="btn btn-outline-danger btn-sm">Delete</a>
+          </div>
+        {% endif %}
+      </div>
+
+      <dl class="row small border-top border-bottom py-3 my-3 g-2">
+        <dt class="col-sm-3 text-secondary">ISBN</dt>
+        <dd class="col-sm-9 mb-0 isbn-code">{{ book.isbn }}</dd>
+
+        <dt class="col-sm-3 text-secondary">Edition</dt>
+        <dd class="col-sm-9 mb-0 tabular-nums">Edition {{ book.edition }}</dd>
+
+        {% if book.publisher %}
+          <dt class="col-sm-3 text-secondary">Publisher</dt>
+          <dd class="col-sm-9 mb-0">{{ book.publisher }}</dd>
+        {% endif %}
+
+        {% if book.publication_year %}
+          <dt class="col-sm-3 text-secondary">Publication Year</dt>
+          <dd class="col-sm-9 mb-0 tabular-nums">{{ book.publication_year }}</dd>
+        {% endif %}
+
+        <dt class="col-sm-3 text-secondary">Listed On</dt>
+        <dd class="col-sm-9 mb-0">{{ book.created_at|date:"M d, Y" }}</dd>
+      </dl>
+
+      <h2 class="h5 mb-2">Resource Overview &amp; Notes</h2>
+      <p class="mb-0 text-secondary" style="white-space: pre-line;">{{ book.description }}</p>
+    </div>
+
+    {% if is_owner %}
+      <div class="surface-panel p-4">
+        <h2 class="h5 mb-2">Owner Controls</h2>
+        <p class="small text-secondary mb-3">
+          You own this listing. Update copy availability when lending or review incoming inquiries in your inbox.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'books:book_update' book.pk %}" class="btn btn-primary btn-sm">Update Details &amp; Availability</a>
+          <a href="{% url 'requests:inbox' %}" class="btn btn-outline-ink btn-sm">View Inquiries</a>
+        </div>
+      </div>
+    {% elif user.is_authenticated %}
+      <div class="surface-panel p-4" id="inquiry-section">
+        <h2 class="h4 mb-2">Borrowing &amp; Exchange Inquiry</h2>
+        {% if existing_request %}
+          <div class="alert alert-info mb-0">
+            You already have a <strong>{{ existing_request.get_status_display }}</strong>
+            {{ existing_request.get_request_type_display|lower }} for this book (submitted {{ existing_request.created_at|date:"M d, Y" }}).
+            <a href="{% url 'requests:inbox' %}" class="alert-link ms-1">View in Inquiries &rarr;</a>
+          </div>
+        {% elif not book.is_requestable %}
+          <div class="alert alert-secondary mb-0">
+            All copies of this resource are currently unavailable or lent out. Check back later or browse similar titles below.
+          </div>
+        {% else %}
+          <p class="small text-secondary mb-3">
+            Send a direct request to <strong>{{ book.owner.profile.display_name }}</strong> to borrow or propose a book exchange.
+          </p>
+          <form method="post" action="{% url 'requests:create_request' book.pk %}" novalidate class="needs-validation">
+            {% csrf_token %}
+            {% if inquiry_form.non_field_errors %}
+              <div class="alert alert-danger">{{ inquiry_form.non_field_errors.0 }}</div>
+            {% endif %}
+
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label for="{{ inquiry_form.request_type.id_for_label }}" class="form-label fw-medium">Request Type *</label>
+                {{ inquiry_form.request_type }}
+                {% if inquiry_form.request_type.errors %}
+                  <div class="text-danger small mt-1">{{ inquiry_form.request_type.errors.0 }}</div>
+                {% endif %}
+              </div>
+              <div class="col-md-4">
+                <label for="{{ inquiry_form.duration_days.id_for_label }}" class="form-label fw-medium">Duration (Days) *</label>
+                {{ inquiry_form.duration_days }}
+                {% if inquiry_form.duration_days.errors %}
+                  <div class="text-danger small mt-1">{{ inquiry_form.duration_days.errors.0 }}</div>
+                {% endif %}
+              </div>
+              <div class="col-md-4">
+                <label for="{{ inquiry_form.preferred_pickup_date.id_for_label }}" class="form-label fw-medium">Preferred Pickup Date *</label>
+                {{ inquiry_form.preferred_pickup_date }}
+                {% if inquiry_form.preferred_pickup_date.errors %}
+                  <div class="text-danger small mt-1">{{ inquiry_form.preferred_pickup_date.errors.0 }}</div>
+                {% endif %}
+              </div>
+
+              <div class="col-12" id="exchange-book-wrapper">
+                <label for="{{ inquiry_form.proposed_exchange_book.id_for_label }}" class="form-label fw-medium">Proposed Exchange Book *</label>
+                {{ inquiry_form.proposed_exchange_book }}
+                {% if inquiry_form.proposed_exchange_book.errors %}
+                  <div class="text-danger small mt-1">{{ inquiry_form.proposed_exchange_book.errors.0 }}</div>
+                {% endif %}
+              </div>
+
+              <div class="col-12">
+                <label for="{{ inquiry_form.message.id_for_label }}" class="form-label fw-medium">Inquiry Message *</label>
+                {{ inquiry_form.message }}
+                {% if inquiry_form.message.errors %}
+                  <div class="text-danger small mt-1">{{ inquiry_form.message.errors.0 }}</div>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end mt-3">
+              <button type="submit" class="btn btn-primary px-4">Send Inquiry</button>
+            </div>
+          </form>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="surface-panel p-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+        <div>
+          <h2 class="h5 mb-1">Interested in borrowing this resource?</h2>
+          <p class="small text-secondary mb-0">Sign in or register as a housing resident to send an inquiry to the owner.</p>
+        </div>
+        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary flex-shrink-0">Sign In to Request</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if related_books %}
+  <section class="mt-5">
+    <h2 class="h4 mb-3">More in {{ book.get_subject_display }}</h2>
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+      {% for rel in related_books %}
+        <div class="col">
+          {% include "partials/_book_card.html" with book=rel %}
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

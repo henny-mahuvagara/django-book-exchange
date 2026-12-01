@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}My Book Listings — ScholarShelf{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="h2 mb-1">My Book Management Dashboard</h1>
+    <p class="text-secondary mb-0">
+      <span class="tabular-nums fw-semibold">{{ total_books }}</span> total ·
+      <span class="tabular-nums text-success fw-semibold">{{ available_count }}</span> available ·
+      <span class="tabular-nums text-primary fw-semibold">{{ lent_count }}</span> lent out
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'requests:inbox' %}" class="btn btn-outline-ink">Review Inquiries</a>
+    <a href="{% url 'books:book_create' %}" class="btn btn-primary">+ List New Book</a>
+  </div>
+</div>
+
+{% if page_obj %}
+  <div class="surface-panel overflow-hidden">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light small text-secondary">
+          <tr>
+            <th>Title &amp; Author</th>
+            <th>ISBN</th>
+            <th>Subject</th>
+            <th>Status</th>
+            <th>Copies</th>
+            <th class="text-end">Manage</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for book in page_obj %}
+            <tr>
+              <td>
+                <a href="{{ book.get_absolute_url }}" class="fw-semibold text-decoration-none text-reset">{{ book.title|truncatechars:45 }}</a>
+                <div class="small text-secondary">{{ book.author }} · Edition {{ book.edition }}</div>
+              </td>
+              <td class="small isbn-code">{{ book.isbn }}</td>
+              <td class="small">{{ book.get_subject_display }}</td>
+              <td><span class="status-badge {{ book.status_badge_class }}">{{ book.get_availability_status_display }}</span></td>
+              <td class="small tabular-nums">{{ book.available_copies }}/{{ book.total_copies }}</td>
+              <td class="text-end text-nowrap">
+                <a href="{{ book.get_absolute_url }}" class="btn btn-sm btn-outline-ink">View</a>
+                <a href="{% url 'books:book_update' book.pk %}" class="btn btn-sm btn-outline-ink">Edit</a>
+                <a href="{% url 'books:book_delete' book.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% include "partials/_pagination.html" with page_obj=page_obj base_query=base_query %}
+{% else %}
+  <div class="surface-panel p-5 text-center">
+    <h2 class="h4 mb-2">No books listed yet</h2>
+    <p class="text-secondary mb-3">Share your spare textbooks or exam prep manuals with other postgraduate residents.</p>
+    <a href="{% url 'books:book_create' %}" class="btn btn-primary">Add Your First Listing</a>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,50 @@
+{% if page_obj.paginator.num_pages > 1 %}
+  <nav aria-label="Catalog pagination" class="mt-4 d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+    <div class="small text-secondary tabular-nums">
+      Page <strong>{{ page_obj.number }}</strong> of <strong>{{ page_obj.paginator.num_pages }}</strong>
+      ({{ page_obj.paginator.count }} total listing{{ page_obj.paginator.count|pluralize }})
+    </div>
+
+    <ul class="pagination mb-0">
+      {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?{% if base_query %}{{ base_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" aria-label="Previous page">
+            &laquo; Previous
+          </a>
+        </li>
+      {% else %}
+        <li class="page-item disabled">
+          <span class="page-link" aria-disabled="true">&laquo; Previous</span>
+        </li>
+      {% endif %}
+
+      {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+          <li class="page-item active" aria-current="page">
+            <span class="page-link">{{ num }}</span>
+          </li>
+        {% elif num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
+          <li class="page-item">
+            <a class="page-link" href="?{% if base_query %}{{ base_query }}&amp;{% endif %}page={{ num }}">{{ num }}</a>
+          </li>
+        {% endif %}
+      {% endfor %}
+
+      {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?{% if base_query %}{{ base_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}" aria-label="Next page">
+            Next &raquo;
+          </a>
+        </li>
+      {% else %}
+        <li class="page-item disabled">
+          <span class="page-link" aria-disabled="true">Next &raquo;</span>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+{% elif page_obj.paginator.count > 0 %}
+  <div class="mt-4 small text-secondary tabular-nums">
+    Page <strong>1</strong> of <strong>1</strong> ({{ page_obj.paginator.count }} total listing{{ page_obj.paginator.count|pluralize }})
+  </div>
+{% endif %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}403 Access Denied — ScholarShelf{% endblock %}
+{% block content %}
+<div class="surface-panel p-5 text-center my-5 mx-auto" style="max-width: 560px;">
+  <h1 class="display-6 mb-2">403 — Access Restricted</h1>
+  <p class="text-secondary mb-4">You do not have permission to modify or access this resource. Only the listing owner may perform this action.</p>
+  <div class="d-flex justify-content-center gap-2">
+    <a href="{% url 'books:book_list' %}" class="btn btn-primary">Browse Catalog</a>
+    <a href="{% url 'home' %}" class="btn btn-outline-ink">Homepage</a>
+  </div>
+</div>
+{% endblock %}

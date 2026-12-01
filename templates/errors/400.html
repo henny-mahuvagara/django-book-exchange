@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}400 Bad Request — ScholarShelf{% endblock %}
+{% block content %}
+<div class="surface-panel p-5 text-center my-5 mx-auto" style="max-width: 560px;">
+  <h1 class="display-6 mb-2">400 — Bad Request</h1>
+  <p class="text-secondary mb-4">The server could not understand your request due to invalid syntax or parameters.</p>
+  <a href="{% url 'home' %}" class="btn btn-primary">Return to Homepage</a>
+</div>
+{% endblock %}

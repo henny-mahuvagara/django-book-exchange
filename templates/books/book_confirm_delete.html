@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Listing — {{ book.title }} — ScholarShelf{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+  <div class="col-md-8 col-lg-6">
+    <div class="surface-panel p-4 p-md-5">
+      <h1 class="h3 mb-2 text-danger">Confirm Listing Deletion</h1>
+      <p class="text-secondary mb-4">
+        Are you sure you want to permanently remove <strong>{{ book.title }}</strong> (ISBN <span class="isbn-code">{{ book.isbn }}</span>) from the community catalog? All associated borrowing inquiries will also be deleted.
+      </p>
+
+      <form method="post" class="d-flex justify-content-end gap-2">
+        {% csrf_token %}
+        <a href="{{ book.get_absolute_url }}" class="btn btn-outline-ink">Cancel</a>
+        <button type="submit" class="btn btn-danger px-4">Delete Listing</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
